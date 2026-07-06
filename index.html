@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Project Sleeper</title>
+  <meta name="theme-color" content="#070A12"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+  <meta name="apple-mobile-web-app-title" content="Sleeper"/>
+  <link rel="manifest" href="manifest.webmanifest"/>
+  <link rel="apple-touch-icon" href="icon.svg"/>
+  <style>
+    :root{--bg:#070A12;--card:#111827;--card2:#172033;--text:#F3F4F6;--muted:#9CA3AF;--accent:#60A5FA;--good:#34D399;--warn:#FBBF24;--danger:#F87171;--line:#263247}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(circle at top left,rgba(96,165,250,.18),transparent 30%),radial-gradient(circle at bottom right,rgba(52,211,153,.12),transparent 25%),var(--bg);color:var(--text);min-height:100vh;padding:14px;padding-bottom:90px}
+    .app{max-width:1050px;margin:0 auto}
+    .hero,.card{border:1px solid var(--line);background:linear-gradient(135deg,rgba(17,24,39,.94),rgba(23,32,51,.9));border-radius:22px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.25)}
+    h1{margin:0;font-size:30px;letter-spacing:.5px} h2{font-size:18px;margin:0 0 12px}.subtitle,.muted{color:var(--muted)}.subtitle{margin:4px 0 0}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:12px;margin-top:12px}
+    .stat{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:14px}.label{color:var(--muted);font-size:13px}.value{font-size:25px;font-weight:850;margin-top:4px}
+    .bar{height:14px;background:#0B1220;border-radius:999px;overflow:hidden;border:1px solid var(--line);margin-top:10px}.fill{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--good));transition:.25s}
+    .mission{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}.mission:last-child{border-bottom:0}
+    input[type=checkbox]{width:24px;height:24px;accent-color:var(--good);flex:0 0 auto}.mission small{display:block;color:var(--muted);margin-top:2px}
+    button,input,select{border-radius:13px;border:1px solid var(--line);background:#0B1220;color:var(--text);padding:12px;font:inherit}button{cursor:pointer;background:linear-gradient(135deg,rgba(96,165,250,.24),rgba(52,211,153,.16));font-weight:800}
+    .controls,.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}.row input{max-width:140px}
+    .routine{display:grid;grid-template-columns:105px 1fr;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.07)}.routine:last-child{border-bottom:0}.time{color:var(--accent);font-weight:850}
+    .badge{display:inline-flex;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:999px;padding:8px 11px;margin:4px 6px 4px 0;color:#D1D5DB;font-size:13px}
+    .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#101827;border:1px solid var(--good);padding:14px 18px;border-radius:16px;box-shadow:0 16px 40px rgba(0,0,0,.4);display:none;max-width:90%;text-align:center;z-index:5}
+    .workoutBox{background:#0B1220;border:1px solid var(--line);border-radius:14px;padding:12px;white-space:pre-line;line-height:1.55}
+    .tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(7,10,18,.9);backdrop-filter:blur(16px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px;gap:6px;z-index:4}
+    .tab{font-size:12px;padding:10px 5px;border-radius:14px;text-align:center;border:1px solid transparent;color:var(--muted)}.tab.active{border-color:var(--line);background:rgba(96,165,250,.12);color:var(--text)}
+    .screen{display:none}.screen.active{display:block}
+    @media(max-width:820px){.grid,.grid2{grid-template-columns:1fr}h1{font-size:27px}.routine{grid-template-columns:88px 1fr}body{padding-left:12px;padding-right:12px;padding-bottom:92px}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <section class="hero">
+    <h1>⚔️ PROJECT SLEEPER</h1>
+    <p class="subtitle">115 → 145 lb • lean sleeper build • calisthenics + 25 lb dumbbells</p>
+    <div class="grid">
+      <div class="stat"><div class="label">Level</div><div class="value" id="level">1</div><div class="bar"><div class="fill" id="xpBar"></div></div><div class="muted" id="xpText">0 / 500 XP</div></div>
+      <div class="stat"><div class="label">Weight Goal</div><div class="value"><span id="weightNow">115</span> / 145</div><div class="bar"><div class="fill" id="weightBar"></div></div><div class="muted" id="weightText">0 lb gained</div></div>
+      <div class="stat"><div class="label">Streak</div><div class="value">🔥 <span id="streak">0</span> days</div><div class="muted">Complete missions to build streak.</div></div>
+    </div>
+  </section>
+
+  <main id="home" class="screen active">
+    <div class="grid2">
+      <section class="card"><h2>✅ Today’s Missions</h2><div id="missions"></div><div class="controls"><button onclick="completeDay()">Complete Day</button><button onclick="resetToday()">Reset Today</button></div></section>
+      <section class="card"><h2>⚖️ Check-In</h2><p class="muted">Monday morning after bathroom.</p><div class="row"><input id="weightInput" type="number" step="0.1" placeholder="Weight lb"/><button onclick="saveWeight()">Save</button></div><div class="row"><input id="pushInput" type="number" placeholder="Push-ups"/><input id="plankInput" type="number" placeholder="Plank sec"/><button onclick="saveStats()">Stats</button></div><p class="muted" id="lastStats"></p></section>
+    </div>
+  </main>
+
+  <main id="routine" class="screen">
+    <section class="card" style="margin-top:12px"><h2>🕒 Daily Routine</h2>
+      <div class="routine"><div class="time">8:00 AM</div><div>Wake up, water, brush teeth, make bed.</div></div>
+      <div class="routine"><div class="time">8:30 AM</div><div>Breakfast: 4 eggs, 2 toast, banana, whole milk.</div></div>
+      <div class="routine"><div class="time">9:00 AM</div><div>10–15 minute walk.</div></div>
+      <div class="routine"><div class="time">12:30 PM</div><div>Lunch: chicken, 2 cups rice, vegetables, olive oil.</div></div>
+      <div class="routine"><div class="time">4:00 PM</div><div>Workout of the day.</div></div>
+      <div class="routine"><div class="time">5:10 PM</div><div>Calisthenics: hollow hold, frog stand, plank, scapular push-ups.</div></div>
+      <div class="routine"><div class="time">5:30 PM</div><div>Stretch: hamstrings, hips, calves, shoulders, wrists.</div></div>
+      <div class="routine"><div class="time">6:00 PM</div><div>Dinner: chicken/rice or beef/potatoes + vegetables.</div></div>
+      <div class="routine"><div class="time">8:30 PM</div><div>Snack: Greek yogurt, banana, peanut butter.</div></div>
+      <div class="routine"><div class="time">10:30 PM</div><div>PB sandwich + milk.</div></div>
+      <div class="routine"><div class="time">11:00 PM</div><div>Sleep.</div></div>
+    </section>
+  </main>
+
+  <main id="workout" class="screen">
+    <section class="card" style="margin-top:12px"><h2>💪 Workout</h2><select id="daySelect" onchange="renderWorkout()"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select><div class="workoutBox" id="workoutBox" style="margin-top:12px"></div></section>
+  </main>
+
+  <main id="ach" class="screen">
+    <section class="card" style="margin-top:12px"><h2>🏆 Achievements</h2><div id="achievements"></div></section>
+    <section class="card" style="margin-top:12px"><h2>📲 Install on iPhone</h2><p class="muted">Open the hosted site in Safari → Share → Add to Home Screen. It will open like an app.</p></section>
+  </main>
+</div>
+
+<nav class="tabs">
+  <div class="tab active" onclick="tab('home',this)">🏠<br>Home</div>
+  <div class="tab" onclick="tab('routine',this)">🕒<br>Routine</div>
+  <div class="tab" onclick="tab('workout',this)">💪<br>Workout</div>
+  <div class="tab" onclick="tab('ach',this)">🏆<br>Rewards</div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("./sw.js").catch(()=>{}); }
+const defaultData={xp:0,level:1,streak:0,weight:115,lastDone:"",missions:{},stats:[],achievements:[]};
+let data=JSON.parse(localStorage.getItem("projectSleeper")||"null")||defaultData;
+const missionList=[["breakfast","Eat breakfast","4 eggs, toast, banana, whole milk",70],["lunch","Eat lunch","Chicken, rice, vegetables, olive oil",80],["workout","Complete workout","Push, legs, or pull day",120],["calisthenics","Practice calisthenics","15–20 minutes",80],["stretch","Stretch","15 minutes mobility",60],["water","Drink water","Aim for 3 liters",50],["dinner","Eat dinner","Chicken/rice or beef/potatoes",80],["snack","Eat night snack","Yogurt + PB or PB sandwich + milk",60],["sleep","Sleep target","8+ hours",100]];
+const workouts={Monday:`PUSH DAY\n• Push-ups — 4 sets\n• Pike push-ups — 3×10\n• DB shoulder press — 3×12\n• Lateral raises — 3×15\n• Chair dips — 3×12\n• Plank — 3×60 sec`,Tuesday:`LEG DAY\n• Goblet squats — 4×15\n• Bulgarian split squats — 3×12 each leg\n• Romanian deadlifts — 3×15\n• Calf raises — 4×20\n• Wall sit — 3×45 sec`,Wednesday:`PULL DAY\n• One-arm rows — 4×12 each side\n• Bent-over rows — 3×12\n• Rear delt raises — 3×15\n• Hammer curls — 3×12\n• DB curls — 3×12\n• Superman hold — 3×30 sec`,Thursday:`PUSH DAY\n• Push-ups — 4 sets\n• Pike push-ups — 3×10\n• DB shoulder press — 3×12\n• Lateral raises — 3×15\n• Chair dips — 3×12\n• Plank — 3×60 sec`,Friday:`LEG DAY\n• Goblet squats — 4×15\n• Bulgarian split squats — 3×12 each leg\n• Romanian deadlifts — 3×15\n• Calf raises — 4×20\n• Wall sit — 3×45 sec`,Saturday:`PULL + SKILL DAY\n• One-arm rows — 4×12 each side\n• Bent-over rows — 3×12\n• Rear delt raises — 3×15\n• Hammer curls — 3×12\n• DB curls — 3×12\n• Frog stand practice — 10 min\n• Stretch — 15 min`,Sunday:`REST DAY\n• 20–30 minute easy walk\n• Stretch 15 minutes\n• Meal prep chicken/rice\n• Take progress photo if Monday is next`};
+const achievementRules=[["firstDay","First Day Complete"],["weekStreak","7-Day Streak"],["twoWeekStreak","14-Day Streak"],["weight120","Reach 120 lb"],["weight125","Reach 125 lb"],["weight130","Reach 130 lb"],["weight135","Reach 135 lb"],["weight140","Reach 140 lb"],["weight145","Reach 145 lb"],["level5","Reach Level 5"],["level10","Reach Level 10"]];
+function save(){localStorage.setItem("projectSleeper",JSON.stringify(data))} function today(){return new Date().toISOString().slice(0,10)}
+function showToast(msg){const t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(()=>t.style.display="none",2400)}
+function gainXP(amount){data.xp+=amount;while(data.xp>=500){data.xp-=500;data.level++;showToast("LEVEL UP! Level "+data.level)}checkAchievements()}
+function renderMissions(){const wrap=document.getElementById("missions");wrap.innerHTML="";const d=today();if(!data.missions[d])data.missions[d]={};missionList.forEach(([id,title,desc,xp])=>{const div=document.createElement("div");div.className="mission";const checked=!!data.missions[d][id];div.innerHTML=`<input type="checkbox" ${checked?"checked":""} onchange="toggleMission('${id}',${xp},this.checked)"><div><strong>${title}</strong><small>${desc} • +${xp} XP</small></div>`;wrap.appendChild(div)})}
+function toggleMission(id,xp,checked){const d=today();if(!data.missions[d])data.missions[d]={};if(checked&&!data.missions[d][id]){data.missions[d][id]=true;gainXP(xp);showToast("+ "+xp+" XP")}else if(!checked&&data.missions[d][id])delete data.missions[d][id];save();render()}
+function completeDay(){const d=today();if(!data.missions[d])data.missions[d]={};const all=missionList.every(m=>data.missions[d][m[0]]);if(!all){showToast("Finish all missions first.");return}if(data.lastDone!==d){data.streak++;data.lastDone=d;gainXP(200);showToast("Day complete. +200 XP")}else showToast("Already completed today.");save();render()}
+function resetToday(){data.missions[today()]={};save();render()}
+function saveWeight(){const v=parseFloat(document.getElementById("weightInput").value);if(!v||v<80||v>250){showToast("Enter a real weight.");return}data.weight=v;data.stats.push({date:today(),weight:v});checkAchievements();save();render();showToast("Weight saved.")}
+function saveStats(){const p=parseInt(document.getElementById("pushInput").value||"0");const pl=parseInt(document.getElementById("plankInput").value||"0");data.stats.push({date:today(),pushups:p,plank:pl,weight:data.weight});save();render();showToast("Stats saved.")}
+function checkAchievements(){const add=id=>{if(!data.achievements.includes(id))data.achievements.push(id)};if(data.lastDone)add("firstDay");if(data.streak>=7)add("weekStreak");if(data.streak>=14)add("twoWeekStreak");[120,125,130,135,140,145].forEach(w=>{if(data.weight>=w)add("weight"+w)});if(data.level>=5)add("level5");if(data.level>=10)add("level10")}
+function renderAchievements(){const wrap=document.getElementById("achievements");wrap.innerHTML="";achievementRules.forEach(([id,name])=>{const unlocked=data.achievements.includes(id);const span=document.createElement("span");span.className="badge";span.textContent=(unlocked?"🏆 ":"🔒 ")+name;span.style.opacity=unlocked?"1":".45";wrap.appendChild(span)})}
+function renderWorkout(){const day=document.getElementById("daySelect").value;document.getElementById("workoutBox").textContent=workouts[day]}
+function renderStats(){document.getElementById("level").textContent=data.level;document.getElementById("xpBar").style.width=(data.xp/500*100)+"%";document.getElementById("xpText").textContent=data.xp+" / 500 XP";document.getElementById("weightNow").textContent=data.weight;const gained=Math.max(0,data.weight-115);document.getElementById("weightBar").style.width=Math.min(100,(gained/30*100))+"%";document.getElementById("weightText").textContent=gained.toFixed(1)+" lb gained";document.getElementById("streak").textContent=data.streak;const last=data.stats[data.stats.length-1];document.getElementById("lastStats").textContent=last?"Last saved: "+JSON.stringify(last).replace(/[{}"]/g," "):"No check-ins yet."}
+function tab(id,el){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));el.classList.add("active")}
+function render(){renderMissions();renderStats();renderAchievements();renderWorkout()}
+(function init(){const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];document.getElementById("daySelect").value=days[new Date().getDay()];render()})();
+</script>
+</body>
+</html>
